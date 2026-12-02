@@ -336,7 +336,7 @@ main{min-width:0}
 
 /* Toast */
 .toast{
-  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:45;
+  position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom, 0px));z-index:49;
   transform:translate(-50%, 16px);opacity:0;transition:transform .2s ease, opacity .2s ease;
   display:flex;align-items:center;gap:14px;max-width:calc(100% - 32px);width:max-content;
   background:var(--bone);color:var(--night);border-radius:14px;padding:10px 10px 10px 16px;
@@ -451,6 +451,30 @@ main{min-width:0}
 .v-up-title{font-weight:600;font-size:15px}
 .v-up-sub{font-size:12.5px;color:var(--dim)}
 
+/* Share */
+.btn-pair{display:flex;flex-wrap:wrap;gap:8px}
+.share-btn{display:inline-flex;align-items:center;gap:7px}
+.share-btn svg{width:17px;height:17px;flex:none;margin-top:-1px}
+.share-card{width:min(520px,100%)}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--night);border:1px solid var(--line)}
+.seg button{flex:1;min-height:38px;border:0;border-radius:999px;background:transparent;font-family:var(--f-label);font-weight:700;font-size:16px;letter-spacing:.03em;color:var(--dusk)}
+.seg button[aria-pressed="true"]{background:var(--bone);color:var(--night)}
+.seg button:disabled{opacity:.4;cursor:not-allowed}
+.share-preview{position:relative;margin:0;height:min(44vh,400px);border-radius:12px;background:var(--night);border:1px solid var(--line);overflow:hidden}
+.share-preview img{display:block;width:100%;height:100%;object-fit:contain;padding:10px;box-sizing:border-box;transition:opacity .2s}
+.share-preview[data-state="loading"] img{opacity:.3}
+.share-preview figcaption{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:13.5px;color:var(--dusk)}
+.share-preview[data-state="ready"] figcaption{display:none}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px}
+.share-actions .ghost-btn{flex:1 1 auto}
+.share-actions .primary{background:var(--slime);border-color:var(--slime);color:var(--ink-slime)}
+.share-actions .primary:hover{background:var(--slime-hi)}
+.ghost-btn:disabled{opacity:.5;cursor:progress}
+.share-link{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
+.link-row{display:flex;gap:8px}
+.link-row input{flex:1;min-width:0;min-height:40px;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:var(--night);color:var(--dusk);font:inherit;font-size:14px;padding:8px 10px}
+.link-row input:focus{border-color:var(--slime);outline:none}
+
 /* Easter eggs */
 .dummy{position:fixed;right:10px;bottom:0;z-index:50;display:flex;align-items:flex-end;gap:4px;transform:translateY(105%);transition:transform .5s cubic-bezier(.2,1.3,.4,1);cursor:pointer;padding-bottom:env(safe-area-inset-bottom, 0px)}
 .dummy.up{transform:none}
@@ -548,7 +572,13 @@ main{min-width:0}
           <span class="what" id="upgradesText"></span>
         </button>
         <div class="row-actions">
-          <button class="ghost-btn" id="copyWant" type="button">Copy want list</button>
+          <div class="btn-pair">
+            <button class="ghost-btn share-btn" id="shareBtn" type="button" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14.5V3.5M7.5 7.5 12 3l4.5 4.5"/><path d="M8.5 10.5H7A1.5 1.5 0 0 0 5.5 12v7.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V12a1.5 1.5 0 0 0-1.5-1.5h-1.5"/></svg>
+              Share
+            </button>
+            <button class="ghost-btn" id="copyWant" type="button">Copy want list</button>
+          </div>
           <button class="sync" id="sync" type="button" data-state="loading" aria-live="polite">Opening the vault…</button>
         </div>
       </section>
@@ -661,6 +691,36 @@ main{min-width:0}
     <textarea id="copyText" readonly></textarea>
     <p>Your browser blocked automatic copying. Select the text above and copy it.</p>
     <button class="ghost-btn" id="copyDone" type="button">Done</button>
+  </div>
+</div>
+
+<div class="connect" id="sharebox" role="dialog" aria-modal="true" aria-labelledby="shareTitle" hidden>
+  <div class="connect-card share-card">
+    <button class="v-close" type="button" id="shareClose" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <h2 class="connect-title" id="shareTitle">Share your shelf</h2>
+    <div class="seg" role="group" aria-label="What to share">
+      <button type="button" data-share="shelf" aria-pressed="true">Whole shelf</button>
+      <button type="button" data-share="want" aria-pressed="false">Want list</button>
+    </div>
+    <figure class="share-preview" id="sharePreview" data-state="loading">
+      <img id="shareImg" alt="">
+      <figcaption id="shareCap">Making your picture…</figcaption>
+    </figure>
+    <div class="share-actions">
+      <button class="ghost-btn" id="shareImage" type="button" disabled>Share picture</button>
+      <button class="ghost-btn" id="copyImage" type="button" disabled>Copy picture</button>
+      <button class="ghost-btn" id="saveImage" type="button" disabled>Save picture</button>
+    </div>
+    <div class="share-link">
+      <span class="label">Or send the link</span>
+      <div class="link-row">
+        <input id="shareUrl" type="text" readonly aria-label="Link to your shelf">
+        <button class="ghost-btn" id="copyLink" type="button">Copy link</button>
+      </div>
+      <p class="fine" id="shareNote"></p>
+    </div>
   </div>
 </div>
 
@@ -953,6 +1013,9 @@ main{min-width:0}
     set: null,
   };
   if (!["all", "owned", "missing", "upgrade"].includes(state.filter)) state.filter = "all";
+  // A shared link can open on a tab (?show=missing) for this visit without changing the saved choice.
+  const shownTab = new URLSearchParams(location.search).get("show");
+  if (["all", "owned", "missing", "upgrade"].includes(shownTab)) state.filter = shownTab;
   if (!["list", "grid"].includes(state.view)) state.view = "list";
   const cached = prefs.get(CACHE_KEY, null);
   if (Array.isArray(cached)) state.owned = new Set(cached.filter(n => byN.has(n)));
@@ -1049,6 +1112,7 @@ main{min-width:0}
     if (ups.length) $("upgradesText").textContent = `${ups.length} book${ups.length > 1 ? "s" : ""}: ` +
       ups.slice(0, 5).map(b => `#${b.n}`).join(", ") + (ups.length > 5 ? ` and ${ups.length - 5} more` : "");
     $("copyWant").hidden = !o || (missing === 0 && !ups.length);
+    $("shareBtn").hidden = !o;
 
     $("sets").innerHTML = SETS.map(s => {
       const have = o ? s.books.filter(n => o.has(n)).length : null;
@@ -1768,6 +1832,433 @@ main{min-width:0}
   });
   $("copyDone").addEventListener("click", () => { $("copybox").hidden = true; });
 
+  // ---------- Share: a picture of the shelf, or the view-only link ----------
+  const SITE_URL = "https://icpryde.github.io/goosebumps-tracker/";
+  const shareEl = $("sharebox");
+  const SC = { night: "#1c1335", night3: "#31235a", line: "#41316c", bone: "#f4eddb", dusk: "#b2a6cf", dim: "#8d80ad", slime: "#97e53e", slimeHi: "#c6f882", slimeDeep: "#4c8c17", ink: "#152609", pumpkin: "#ff9d42" };
+  const SF = {
+    display: s => `${s}px Creepster, Impact, fantasy`,
+    label: (w, s) => `${w} ${s}px "Barlow Condensed", "Arial Narrow", sans-serif`,
+    body: (w, s) => `${w} ${s}px "Bricolage Grotesque", system-ui, -apple-system, sans-serif`,
+  };
+  const SW = 1080, SP = 56, SHARE_SCALE = 1.5, COVER_RATIO = 945 / 640;
+  const ICON_CHECK = "M5 12.5l4.5 4.5L19 7.5", ICON_UP = "M12 19V6M6 11l6-6 6 6";
+  const canShareFiles = (() => {
+    try { return !!(navigator.canShare && navigator.canShare({ files: [new File(["x"], "x.jpg", { type: "image/jpeg" })] })); } catch { return false; }
+  })();
+  const canCopyImage = !!(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write);
+  let shareKind = prefs.get("gb.shareKind", "shelf") === "want" ? "want" : "shelf";
+  let shareJob = 0, shareFile = null, shareCanvas = null, shareObjUrl = "", shareFontsP = null;
+  const coverImgs = new Map();
+
+  const loadCover = n => {
+    if (!coverImgs.has(n)) coverImgs.set(n, new Promise(res => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = cover(n, "sm");
+    }));
+    return coverImgs.get(n);
+  };
+  const loadShareFonts = () => shareFontsP || (shareFontsP = Promise.all(
+    ["64px Creepster", '800 64px "Barlow Condensed"', '700 64px "Barlow Condensed"', '600 64px "Barlow Condensed"', '500 24px "Bricolage Grotesque"', '700 24px "Bricolage Grotesque"']
+      .map(f => (document.fonts ? document.fonts.load(f).catch(() => {}) : null))));
+
+  const track = (ctx, px) => { if ("letterSpacing" in ctx) ctx.letterSpacing = `${px}px`; };
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function wrapText(ctx, text, maxW, maxLines = Infinity) {
+    const lines = [];
+    let line = "";
+    for (const word of text.split(" ")) {
+      const next = line ? `${line} ${word}` : word;
+      if (!line || ctx.measureText(next).width <= maxW) line = next;
+      else { lines.push(line); line = word; }
+    }
+    if (line) lines.push(line);
+    if (lines.length <= maxLines) return lines;
+    const kept = lines.slice(0, maxLines);
+    let last = kept[maxLines - 1];
+    while (last.length > 1 && ctx.measureText(`${last}…`).width > maxW) last = last.slice(0, -1);
+    kept[maxLines - 1] = `${last.trimEnd()}…`;
+    return kept;
+  }
+  function badge(ctx, cx, cy, r, fill, ink, icon) {
+    ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, Math.PI * 2); ctx.fillStyle = SC.night; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
+    ctx.save();
+    const k = r * 1.5 / 24;
+    ctx.translate(cx - 12 * k, cy - 12 * k);
+    ctx.scale(k, k);
+    ctx.strokeStyle = ink; ctx.lineWidth = 3.4; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.stroke(new Path2D(icon));
+    ctx.restore();
+  }
+  // One hanging drip: a neck where it leaves the slime, a stem, and a glossy bulb.
+  function drip(ctx, x, top, len, r, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(x - r * 1.8, top);
+    ctx.quadraticCurveTo(x - r * 0.55, top + 2, x - r * 0.55, top + len * 0.55);
+    ctx.lineTo(x - r * 0.55, top + len);
+    ctx.lineTo(x + r * 0.55, top + len);
+    ctx.lineTo(x + r * 0.55, top + len * 0.55);
+    ctx.quadraticCurveTo(x + r * 0.55, top + 2, x + r * 1.8, top);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath(); ctx.arc(x, top + len, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - r * 0.35, top + len - r * 0.35, r * 0.3, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fill();
+  }
+  function slimeGrad(ctx, y0, y1) {
+    const g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, SC.slimeHi); g.addColorStop(0.35, SC.slime); g.addColorStop(1, SC.slimeDeep);
+    return g;
+  }
+
+  function backdrop(ctx, h) {
+    ctx.fillStyle = SC.night; ctx.fillRect(0, 0, SW, h);
+    let g = ctx.createRadialGradient(SW * 0.88, -40, 0, SW * 0.88, -40, SW);
+    g.addColorStop(0, "rgba(151,229,62,.12)"); g.addColorStop(1, "rgba(151,229,62,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SW, h);
+    g = ctx.createRadialGradient(-100, h + 20, 0, -100, h + 20, SW * 1.1);
+    g.addColorStop(0, "rgba(125,72,210,.26)"); g.addColorStop(1, "rgba(125,72,210,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, SW, h);
+  }
+  function slimeEdge(ctx) {
+    const g = slimeGrad(ctx, 0, 84);
+    for (const [x, len, r] of [[74, 24, 8], [196, 10, 6], [318, 42, 10], [468, 18, 7], [620, 32, 9], [752, 12, 6], [890, 50, 11], [1012, 22, 7]]) drip(ctx, x, 10, len, r, g);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(SW, 0); ctx.lineTo(SW, 12);
+    for (let x = SW, i = 0; x > 0; x -= 60, i++) ctx.quadraticCurveTo(x - 30, 22 - (i % 3) * 4, x - 60, 12);
+    ctx.closePath(); ctx.fill();
+    rrect(ctx, 24, 3, SW - 48, 3, 2); ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fill();
+  }
+  function shareHeader(ctx, kind) {
+    ctx.font = SF.label(700, 22); track(ctx, 3.5); ctx.fillStyle = SC.dusk;
+    ctx.fillText("ORIGINAL SERIES · #1–#62 · 1992–1997", SP, 118);
+    track(ctx, 0);
+    const base = 238;
+    ctx.font = SF.display(120);
+    ctx.fillStyle = SC.slimeDeep; ctx.fillText("Goosebumps", SP, base + 6);
+    ctx.save(); ctx.shadowColor = "rgba(151,229,62,.3)"; ctx.shadowBlur = 40; ctx.fillStyle = SC.slime; ctx.fillText("Goosebumps", SP, base); ctx.restore();
+    const ww = ctx.measureText("Goosebumps").width;
+    const stamp = kind === "want" ? "WANT LIST" : "MY SHELF";
+    ctx.font = SF.label(800, 30); track(ctx, 6);
+    const sw = ctx.measureText(stamp).width + 24, sh = 48;
+    ctx.save();
+    ctx.translate(SP + ww + 30 + sw / 2, base - 40);
+    ctx.rotate(-4 * Math.PI / 180);
+    rrect(ctx, -sw / 2, -sh / 2, sw, sh, 5); ctx.lineWidth = 3.5; ctx.strokeStyle = SC.pumpkin; ctx.stroke();
+    ctx.fillStyle = SC.pumpkin; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(stamp, 3, 2);
+    ctx.restore();
+    track(ctx, 0);
+    return base + 34;
+  }
+  function shareCount(ctx, y, kind, owned, missing, upN) {
+    const want = kind === "want";
+    const big = String(want ? (missing || upN) : owned);
+    const tail = want ? (missing ? "still missing" : `better cop${upN === 1 ? "y" : "ies"} wanted`) : `of ${TOTAL}`;
+    const base = y + 112;
+    ctx.font = SF.label(800, 132); ctx.fillStyle = want ? SC.pumpkin : SC.bone;
+    ctx.fillText(big, SP, base);
+    const bw = ctx.measureText(big).width;
+    ctx.font = SF.label(600, 46); ctx.fillStyle = SC.dusk;
+    ctx.fillText(tail, SP + bw + 16, base);
+    ctx.textAlign = "right"; ctx.fillStyle = SC.slime;
+    if (want) { ctx.font = SF.label(700, 36); ctx.fillText(`${owned} of ${TOTAL} owned`, SW - SP, base); }
+    else { ctx.font = SF.label(700, 48); ctx.fillText(`${Math.round(owned / TOTAL * 100)}%`, SW - SP, base); }
+    ctx.textAlign = "left";
+    return base + 30;
+  }
+  function shareMeter(ctx, y, frac) {
+    const x = SP, w = SW - 2 * SP, h = 34;
+    rrect(ctx, x, y, w, h, h / 2); ctx.fillStyle = SC.night; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = SC.line; ctx.stroke();
+    if (frac > 0) {
+      const fw = Math.max(h, w * frac), g = slimeGrad(ctx, y, y + h + 44);
+      for (const [f, len, r] of [[0.12, 20, 7], [0.33, 38, 9], [0.52, 14, 6], [0.74, 30, 8], [0.93, 18, 6]]) {
+        const dx = x + fw * f;
+        if (dx > x + 16 && dx < x + fw - 16) drip(ctx, dx, y + h - 4, len, r, g);
+      }
+      rrect(ctx, x, y, fw, h, h / 2); ctx.fillStyle = g; ctx.fill();
+      if (fw > 40) { rrect(ctx, x + 12, y + 6, fw - 24, 7, 4); ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fill(); }
+    }
+    return y + h + 54;
+  }
+  function shareStats(ctx, y, o, upN) {
+    const owned = o.size, pages = BOOKS.filter(b => o.has(b.n)).reduce((a, b) => a + b.pages, 0);
+    const items = [["Owned", owned, SC.slime], ["Missing", TOTAL - owned, SC.pumpkin]];
+    if (upN) items.push(["Upgrades", upN, SC.pumpkin]);
+    items.push(["Pages on shelf", pages.toLocaleString(), SC.bone]);
+    const colW = (SW - 2 * SP) / items.length;
+    items.forEach(([label, val, color], i) => {
+      const x = SP + i * colW;
+      ctx.font = SF.label(600, 20); track(ctx, 2.5); ctx.fillStyle = SC.dim; ctx.fillText(label.toUpperCase(), x, y + 18);
+      track(ctx, 0);
+      ctx.font = SF.label(700, 48); ctx.fillStyle = color; ctx.fillText(String(val), x, y + 70);
+    });
+    return y + 104;
+  }
+  function coverTile(ctx, img, x, y, w, h, dim) {
+    ctx.save();
+    rrect(ctx, x, y, w, h, 7);
+    ctx.clip();
+    ctx.fillStyle = SC.night3; ctx.fillRect(x, y, w, h);
+    if (img) {
+      if (dim && "filter" in ctx) ctx.filter = "grayscale(1)";
+      ctx.drawImage(img, x, y, w, h);
+      if (dim && "filter" in ctx) ctx.filter = "none";
+    }
+    if (dim) { ctx.fillStyle = "rgba(22,13,44,.72)"; ctx.fillRect(x, y, w, h); }
+    ctx.restore();
+    if (!dim) { rrect(ctx, x + 0.5, y + 0.5, w - 1, h - 1, 7); ctx.lineWidth = 1; ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.stroke(); }
+  }
+  function shelfTile(ctx, b, img, x, y, w, h, own, up) {
+    coverTile(ctx, img, x, y, w, h, !own);
+    if (own) {
+      badge(ctx, x + w - 16, y + h - 16, 13, SC.slime, SC.ink, ICON_CHECK);
+      if (up) badge(ctx, x + w - 47, y + h - 16, 13, SC.pumpkin, SC.night, ICON_UP);
+      return;
+    }
+    ctx.save(); rrect(ctx, x + 1, y + 1, w - 2, h - 2, 7); ctx.setLineDash([7, 6]); ctx.lineWidth = 2; ctx.strokeStyle = "rgba(255,157,66,.7)"; ctx.stroke(); ctx.restore();
+    ctx.textAlign = "center";
+    ctx.font = SF.label(800, 42); ctx.fillStyle = SC.pumpkin; ctx.fillText(`#${b.n}`, x + w / 2, y + h / 2 + 6);
+    ctx.font = SF.label(700, 15); track(ctx, 2.5); ctx.fillStyle = SC.dusk; ctx.fillText("MISSING", x + w / 2 + 1.25, y + h / 2 + 32); track(ctx, 0);
+    ctx.textAlign = "left";
+  }
+  function shelfLegend(ctx, x, y, w, h, withUp) {
+    ctx.save(); rrect(ctx, x + 1, y + 1, w - 2, h - 2, 10); ctx.setLineDash([4, 5]); ctx.lineWidth = 1.5; ctx.strokeStyle = SC.line; ctx.stroke(); ctx.restore();
+    const step = 42;
+    let ty = y + h / 2 - (withUp ? step : step / 2);
+    ctx.textBaseline = "middle"; ctx.font = SF.label(700, 22);
+    badge(ctx, x + 30, ty, 11, SC.slime, SC.ink, ICON_CHECK);
+    ctx.fillStyle = SC.bone; ctx.fillText("Owned", x + 54, ty + 1);
+    ty += step;
+    ctx.save(); rrect(ctx, x + 21, ty - 13, 18, 26, 3); ctx.fillStyle = SC.night3; ctx.fill(); ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5; ctx.strokeStyle = SC.pumpkin; ctx.stroke(); ctx.restore();
+    ctx.fillStyle = SC.bone; ctx.fillText("Missing", x + 54, ty + 1);
+    if (withUp) {
+      ty += step;
+      badge(ctx, x + 30, ty, 11, SC.pumpkin, SC.night, ICON_UP);
+      ctx.fillStyle = SC.bone; ctx.fillText("Upgrade wanted", x + 54, ty + 1);
+    }
+    ctx.textBaseline = "alphabetic";
+  }
+  function shelfGrid(ctx, y, d) {
+    const cols = 8, gap = 14, cw = (SW - 2 * SP - gap * (cols - 1)) / cols, ch = cw * COVER_RATIO;
+    BOOKS.forEach((b, i) => shelfTile(ctx, b, d.imgs.get(b.n), SP + (i % cols) * (cw + gap), y + Math.floor(i / cols) * (ch + gap), cw, ch, d.owned.has(b.n), d.up.has(b.n)));
+    const rows = Math.ceil(TOTAL / cols), spare = rows * cols - TOTAL;
+    if (spare >= 2) shelfLegend(ctx, SP + (cols - spare) * (cw + gap), y + (rows - 1) * (ch + gap), spare * cw + (spare - 1) * gap, ch, d.up.size > 0);
+    return y + rows * ch + (rows - 1) * gap;
+  }
+  function shelfNotes(ctx, y, o, up) {
+    const miss = BOOKS.filter(b => !o.has(b.n)).map(b => `#${b.n}`);
+    const ups = BOOKS.filter(b => up.has(b.n)).map(b => `#${b.n}`);
+    if (!miss.length) {
+      y += 84;
+      ctx.font = SF.display(56); ctx.fillStyle = SC.slime; ctx.textAlign = "center";
+      ctx.fillText("Every book, #1 to #62!", SW / 2, y);
+      ctx.textAlign = "left";
+    }
+    const blocks = [];
+    if (miss.length) blocks.push([`Still hunting (${miss.length})`, miss.join(", ")]);
+    if (ups.length) blocks.push([`Better copies wanted (${ups.length})`, ups.join(", ")]);
+    for (const [label, text] of blocks) {
+      y += 50;
+      ctx.font = SF.label(700, 22); track(ctx, 3); ctx.fillStyle = SC.pumpkin; ctx.fillText(label.toUpperCase(), SP, y); track(ctx, 0);
+      ctx.font = SF.body(500, 27); ctx.fillStyle = SC.bone;
+      for (const line of wrapText(ctx, text, SW - 2 * SP)) { y += 38; ctx.fillText(line, SP, y); }
+    }
+    return y;
+  }
+  function wantSection(ctx, y, title, books, d, up) {
+    ctx.font = SF.label(700, 24); track(ctx, 3); ctx.fillStyle = SC.pumpkin;
+    ctx.fillText(`${title} (${books.length})`.toUpperCase(), SP, y + 24);
+    track(ctx, 0);
+    y += 48;
+    const cols = 5, gap = 22, cw = (SW - 2 * SP - gap * (cols - 1)) / cols, ch = cw * COVER_RATIO, rowH = ch + 92, rowGap = 22;
+    books.forEach((b, i) => {
+      const x = SP + (i % cols) * (cw + gap), ty = y + Math.floor(i / cols) * (rowH + rowGap);
+      coverTile(ctx, d.imgs.get(b.n), x, ty, cw, ch, false);
+      if (up) badge(ctx, x + cw - 20, ty + ch - 20, 15, SC.pumpkin, SC.night, ICON_UP);
+      ctx.font = SF.label(800, 26); ctx.fillStyle = SC.pumpkin; ctx.fillText(`#${b.n}`, x, ty + ch + 32);
+      ctx.font = SF.body(700, 20); ctx.fillStyle = SC.bone;
+      wrapText(ctx, b.title, cw, 2).forEach((line, j) => ctx.fillText(line, x, ty + ch + 58 + j * 25));
+    });
+    const rows = Math.ceil(books.length / cols);
+    return y + rows * rowH + (rows - 1) * rowGap;
+  }
+  function shareFooter(ctx, y, date) {
+    y += 40;
+    ctx.fillStyle = SC.line; ctx.fillRect(SP, y, SW - 2 * SP, 2);
+    y += 46;
+    ctx.font = SF.label(600, 24); track(ctx, 1);
+    ctx.fillStyle = SC.dusk; ctx.fillText(SITE_URL.replace(/^https:\/\//, "").replace(/\/$/, ""), SP, y);
+    ctx.textAlign = "right"; ctx.fillStyle = SC.dim;
+    ctx.fillText(`As of ${date.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" })}`, SW - SP, y);
+    ctx.textAlign = "left"; track(ctx, 0);
+    return y + 50;
+  }
+  // Draws the whole picture and returns its height. Run once on a stand-in context to measure, then for real.
+  function paintShare(ctx, kind, d) {
+    backdrop(ctx, d.height || 1);
+    slimeEdge(ctx);
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    const owned = d.owned.size, missing = TOTAL - owned;
+    let y = shareHeader(ctx, kind);
+    y = shareCount(ctx, y, kind, owned, missing, d.up.size);
+    y = shareMeter(ctx, y, owned / TOTAL);
+    if (kind === "want") {
+      const sections = [["Still missing", BOOKS.filter(b => !d.owned.has(b.n)), false], ["Better copies wanted", BOOKS.filter(b => d.up.has(b.n)), true]].filter(s => s[1].length);
+      sections.forEach(([title, books, up], i) => { y = wantSection(ctx, y + (i ? 48 : 0), title, books, d, up); });
+    } else {
+      y = shareStats(ctx, y, d.owned, d.up.size);
+      y = shelfGrid(ctx, y, d);
+      y = shelfNotes(ctx, y, d.owned, d.up);
+    }
+    return shareFooter(ctx, y, d.date);
+  }
+  async function renderShare(kind) {
+    const owned = new Set(state.owned), up = new Set(state.upgrade || []);
+    const books = kind === "want" ? BOOKS.filter(b => !owned.has(b.n) || up.has(b.n)) : BOOKS;
+    const [, imgs] = await Promise.all([loadShareFonts(), Promise.all(books.map(b => loadCover(b.n)))]);
+    const d = { owned, up, imgs: new Map(books.map((b, i) => [b.n, imgs[i]])), date: new Date() };
+    const probe = document.createElement("canvas").getContext("2d");
+    const dry = new Proxy(probe, {
+      get: (t, k) => { const v = t[k]; return typeof v === "function" ? (/^(measureText|create)/.test(k) ? v.bind(t) : () => {}) : v; },
+      set: (t, k, v) => { t[k] = v; return true; },
+    });
+    d.height = Math.ceil(paintShare(dry, kind, d));
+    const scale = Math.min(SHARE_SCALE, Math.sqrt(16e6 / (SW * d.height)));   // stay under iOS's canvas size limit
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(SW * scale);
+    canvas.height = Math.round(d.height * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+    paintShare(ctx, kind, d);
+    return canvas;
+  }
+
+  const shareLink = () => {
+    if (shareKind !== "want") return SITE_URL;
+    return `${SITE_URL}?show=${state.owned && state.owned.size === TOTAL ? "upgrade" : "missing"}`;
+  };
+  function shareFileName() {
+    const t = new Date(), p2 = v => String(v).padStart(2, "0");
+    return `goosebumps-${shareKind === "want" ? "want-list" : "shelf"}-${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}.jpg`;
+  }
+  function paintShareUi() {
+    const o = state.owned, up = state.upgrade || new Set();
+    const missing = o ? TOTAL - o.size : 0;
+    const wantOk = !!o && (missing > 0 || up.size > 0);
+    if (!wantOk) shareKind = "shelf";
+    shareEl.querySelectorAll("[data-share]").forEach(b => {
+      b.setAttribute("aria-pressed", String(b.dataset.share === shareKind));
+      if (b.dataset.share === "want") b.disabled = !wantOk;
+    });
+    $("shareUrl").value = shareLink();
+    $("shareNote").textContent = "Anyone with the link sees your shelf as it is right now, and it stays up to date as you change it. They can look but can’t change anything. Only the devices you connected can."
+      + (shareKind === "want" ? ` This link opens on your ${missing ? "Missing" : "Upgrade"} tab.` : "");
+    $("shareImage").hidden = !canShareFiles;
+    $("copyImage").hidden = !canCopyImage;
+    $("shareImage").classList.toggle("primary", canShareFiles);
+    $("saveImage").classList.toggle("primary", !canShareFiles);
+  }
+  async function buildShare() {
+    const job = ++shareJob, fig = $("sharePreview");
+    fig.dataset.state = "loading";
+    $("shareCap").textContent = "Making your picture…";
+    shareFile = null; shareCanvas = null;
+    ["shareImage", "copyImage", "saveImage"].forEach(id => { $(id).disabled = true; });
+    try {
+      const canvas = await renderShare(shareKind);
+      const blob = await new Promise((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error("toBlob"))), "image/jpeg", 0.9));
+      if (job !== shareJob || shareEl.hidden) return;
+      shareCanvas = canvas;
+      shareFile = new File([blob], shareFileName(), { type: "image/jpeg" });
+      if (shareObjUrl) URL.revokeObjectURL(shareObjUrl);
+      shareObjUrl = URL.createObjectURL(blob);
+      const o = state.owned, ups = state.upgrade ? state.upgrade.size : 0;
+      $("shareImg").alt = shareKind === "want"
+        ? `Picture of your want list: ${TOTAL - o.size} missing${ups ? `, ${ups} to upgrade` : ""}`
+        : `Picture of your shelf: ${o.size} of ${TOTAL} owned`;
+      $("shareImg").src = shareObjUrl;
+      fig.dataset.state = "ready";
+      ["shareImage", "copyImage", "saveImage"].forEach(id => { $(id).disabled = false; });
+    } catch {
+      if (job !== shareJob) return;
+      fig.dataset.state = "error";
+      $("shareCap").textContent = "Couldn’t make the picture. Close this and try again.";
+    }
+  }
+  function openShare() {
+    if (!state.owned) return;
+    hideToast();
+    shareEl.hidden = false;
+    document.documentElement.classList.add("locked");
+    paintShareUi();
+    buildShare();
+    setTimeout(() => $("shareClose").focus({ preventScroll: true }), 50);
+  }
+  function closeShare() {
+    shareEl.hidden = true;
+    shareJob++;
+    if (viewer.hidden && $("connect").hidden) document.documentElement.classList.remove("locked");
+    $("shareBtn").focus({ preventScroll: true });
+  }
+  function savePicture() {
+    if (!shareFile) return;
+    const a = document.createElement("a");
+    a.href = shareObjUrl;
+    a.download = shareFile.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast("Picture saved to your downloads");
+  }
+  $("shareBtn").addEventListener("click", openShare);
+  $("shareClose").addEventListener("click", closeShare);
+  shareEl.addEventListener("click", e => { if (e.target === shareEl) closeShare(); });
+  shareEl.querySelectorAll("[data-share]").forEach(b => b.addEventListener("click", () => {
+    if (b.disabled || b.dataset.share === shareKind) return;
+    shareKind = b.dataset.share;
+    prefs.set("gb.shareKind", shareKind);
+    paintShareUi();
+    buildShare();
+  }));
+  $("shareImage").addEventListener("click", () => {
+    if (!shareFile) return;
+    navigator.share({ files: [shareFile] }).catch(e => {
+      if (!e || e.name !== "AbortError") toast("Sharing didn’t work here. Try Save picture.");
+    });
+  });
+  $("copyImage").addEventListener("click", () => {
+    if (!shareCanvas) return;
+    const png = new Promise((res, rej) => shareCanvas.toBlob(b => (b ? res(b) : rej(new Error("toBlob"))), "image/png"));
+    try {
+      navigator.clipboard.write([new ClipboardItem({ "image/png": png })])
+        .then(() => toast("Picture copied. Paste it into a message."), () => toast("This browser wouldn’t copy the picture. Try Save picture."));
+    } catch { toast("This browser wouldn’t copy the picture. Try Save picture."); }
+  });
+  $("saveImage").addEventListener("click", savePicture);
+  $("copyLink").addEventListener("click", () => {
+    const url = shareLink(), field = $("shareUrl");
+    const fallback = () => { field.focus(); field.select(); toast("Select the link above and copy it."); };
+    try {
+      navigator.clipboard.writeText(url).then(() => toast("Link copied. Anyone with it can look but can’t change anything."), fallback);
+    } catch { fallback(); }
+  });
+
   // Toast
   const toastEl = $("toast");
   let toastTimer = 0;
@@ -1837,6 +2328,7 @@ main{min-width:0}
 
   let typed = "";
   document.addEventListener("keydown", e => {
+    if (!shareEl.hidden) { if (e.key === "Escape") closeShare(); return; }
     if (!$("connect").hidden) { if (e.key === "Escape") closeConnect(); return; }
     if (!viewer.hidden) {
       if (e.key === "Escape") closeViewer();
